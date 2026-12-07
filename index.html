@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#070d1c">
+  <title>Gợn — Đêm Hoa Đăng</title>
+  <meta name="description" content="Không được chạm vào đèn — chỉ được chạm vào mặt nước. Dùng từng gợn sóng đưa hoa đăng mang lời ước về với bóng trăng.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23b8372d'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23f3e9d2' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23f2c46d'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <canvas id="game" role="img" aria-label="Dòng sông đêm với những ngọn hoa đăng trôi về bóng trăng"></canvas>
+
+  <!-- HUD -->
+  <header id="hud" class="hud" hidden>
+    <div class="hud-level">
+      <span class="hud-night" id="hudNight"></span>
+      <span class="hud-name" id="hudName"></span>
+    </div>
+    <div class="hud-center">
+      <div class="lamps" id="hudLamps" aria-hidden="true"></div>
+      <div class="hud-goal" id="hudGoal"></div>
+    </div>
+    <div class="hud-score">
+      <span class="score-label">Điểm</span>
+      <span id="hudScore">0</span>
+      <span class="streak" id="hudStreak"></span>
+    </div>
+    <button id="btnPause" class="icon-btn" type="button" aria-label="Tạm dừng (phím P)" title="Tạm dừng (P)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+    </button>
+  </header>
+
+  <button id="btnMute" class="icon-btn mute-btn" type="button" aria-label="Tắt tiếng (phím M)" title="Âm thanh (M)">
+    <svg class="ic-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
+    <svg class="ic-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9l6 6M22 9l-6 6" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
+  </button>
+
+  <div id="hint" class="hint" role="status" aria-live="polite"></div>
+
+  <!-- Title -->
+  <section id="scrTitle" class="screen" aria-labelledby="titleH">
+    <div class="card title-card">
+      <div class="seal" aria-hidden="true">Gợn</div>
+      <h1 id="titleH">Gợn</h1>
+      <p class="subtitle">Đêm Hoa Đăng</p>
+      <p class="hook">Không được chạm vào đèn.<br>Chỉ được chạm vào <em>mặt nước</em>.</p>
+      <div class="actions">
+        <button id="btnStart" class="btn primary" type="button">Thả đèn</button>
+        <button id="btnContinue" class="btn" type="button" hidden>Tiếp tục</button>
+      </div>
+      <ul class="howto">
+        <li><b>Nhấn / chạm</b> lên mặt nước — gợn sóng đẩy đèn ra xa tâm sóng.</li>
+        <li><b>Giữ rồi thả</b> — gom một gợn sóng lớn, đẩy mạnh và xa hơn.</li>
+        <li><b>Bàn phím</b> — mũi tên / WASD để ngắm, giữ <kbd>Space</kbd> rồi thả.</li>
+      </ul>
+      <p class="best" id="titleBest"></p>
+    </div>
+  </section>
+
+  <!-- Night intro -->
+  <section id="scrIntro" class="screen" hidden aria-labelledby="introName">
+    <div class="card intro-card">
+      <p class="eyebrow" id="introNight"></p>
+      <h2 id="introName"></h2>
+      <blockquote id="introStory"></blockquote>
+      <p class="goal" id="introGoal"></p>
+      <div class="actions">
+        <button id="btnGo" class="btn primary" type="button">Bắt đầu</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pause -->
+  <section id="scrPause" class="screen" hidden aria-labelledby="pauseH">
+    <div class="card">
+      <h2 id="pauseH">Tạm dừng</h2>
+      <p class="muted">Dòng sông đang chờ.</p>
+      <div class="actions column">
+        <button id="btnResume" class="btn primary" type="button">Tiếp tục</button>
+        <button id="btnRestartLevel" class="btn" type="button">Chơi lại đêm này (R)</button>
+        <button id="btnHomeFromPause" class="btn ghost" type="button">Về màn hình chính</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Night result -->
+  <section id="scrResult" class="screen" hidden aria-labelledby="resultH">
+    <div class="card">
+      <p class="stars" id="resultStars"></p>
+      <h2 id="resultH"></h2>
+      <p class="muted" id="resultLine"></p>
+      <dl class="stats" id="resultStats"></dl>
+      <div class="actions column">
+        <button id="btnResultMain" class="btn primary" type="button"></button>
+        <button id="btnResultAlt" class="btn" type="button"></button>
+        <button id="btnHomeFromResult" class="btn ghost" type="button">Về màn hình chính</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Ending -->
+  <section id="scrEnding" class="screen ending" hidden aria-labelledby="endingH">
+    <div class="card ending-card">
+      <div class="seal small" aria-hidden="true">Gợn</div>
+      <h2 id="endingH">Đêm rằm đã sáng.</h2>
+      <p class="ending-line" id="endingLine"></p>
+      <dl class="stats" id="endingStats"></dl>
+      <div class="actions column">
+        <button id="btnAgain" class="btn primary" type="button">Thả đèn lần nữa</button>
+        <button id="btnHomeFromEnding" class="btn ghost" type="button">Về màn hình chính</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="sr" class="sr-only" aria-live="polite"></div>
+
+  <noscript><p class="noscript">Trò chơi cần bật JavaScript.</p></noscript>
+
+  <script src="src/levels.js"></script>
+  <script src="src/world.js"></script>
+  <script src="src/audio.js"></script>
+  <script src="src/render.js"></script>
+  <script src="src/main.js"></script>
+</body>
+</html>

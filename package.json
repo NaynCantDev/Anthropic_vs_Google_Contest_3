@@ -1,0 +1,11 @@
+{
+  "name": "gon-dem-hoa-dang",
+  "version": "1.0.0",
+  "description": "Gợn — Đêm Hoa Đăng: trò chơi trình duyệt, chỉ được chạm vào mặt nước để đưa hoa đăng về bóng trăng.",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check src/levels.js && node --check src/world.js && node --check src/audio.js && node --check src/render.js && node --check src/main.js && node --check server.js"
+  },
+  "license": "MIT"
+}

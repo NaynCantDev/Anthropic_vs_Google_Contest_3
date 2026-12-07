@@ -1,3 +1,101 @@
+# Gợn — Đêm Hoa Đăng
+
+> **Không được chạm vào đèn. Chỉ được chạm vào mặt nước.**
+> Dùng từng gợn sóng đưa những ngọn hoa đăng mang lời ước trôi về bóng trăng, trong đêm Vu Lan đầu tiên không còn bà cầm tay.
+
+Trò chơi trình duyệt nguyên bản, làm trong 60 phút cho cuộc thi **ANTHROPIC vs GOOGLE** (thí sinh: **CLAUDE**, nhánh `claude/goty`). Không cần backend, không cần mạng khi chạy, toàn bộ hình ảnh vẽ bằng Canvas, âm thanh tổng hợp bằng Web Audio.
+
+## Cách chơi
+
+- Hoa đăng thả từ bến trên, trôi xuôi dòng. Bạn **không điều khiển đèn**: bạn nhấn lên **mặt nước**, tạo một gợn sóng lan tròn, sóng đẩy đèn **ra xa tâm sóng**.
+- Đưa đèn **còn sáng** vào **vòng bóng trăng** (vòng vàng nét đứt) ở cuối dòng để lời ước tới được trăng.
+- **Đá ngầm** làm đèn tắt. Đèn tắt có một vòng đếm và sẽ chìm khi vòng hết — đẩy một đèn đang sáng **chạm vào** để **truyền lửa** (+60 điểm).
+- **Xoáy nước** kéo đèn vào tâm và nuốt mất. Gom sóng lớn để kéo đèn ra.
+- **Bóng trăng trôi** ở các đêm sau — phải canh nhịp.
+- Đưa đèn về liên tiếp không mất đèn nào sẽ tạo **chuỗi** (nhân điểm tới ×5).
+
+**Thắng một đêm:** đưa đủ số đèn yêu cầu (hiển thị trên HUD: “Về trăng X · cần Y / Z”).
+**Thua:** khi số đèn còn lại không thể đạt yêu cầu nữa (đèn trôi khỏi dòng, chìm, hoặc bị xoáy nuốt). Màn kết quả giải thích lý do và cho thử lại ngay.
+**Kết thúc:** vượt qua 5 đêm, đêm cuối (Rằm tháng Bảy) có ngọn đèn đặc biệt màu ngà mang lời ước cuối cùng. Mọi lời ước của cả lượt bay lên thành sao.
+
+### Điều khiển
+
+| Hành động | Chuột | Cảm ứng | Bàn phím |
+|---|---|---|---|
+| Gợn sóng nhỏ | Nhấn lên mặt nước | Chạm | Giữ ngắm bằng mũi tên / WASD, nhấn `Space` (hoặc `Enter`) |
+| Gợn sóng lớn | Giữ rồi thả (tối đa ~0,9 giây) | Giữ rồi thả | Giữ `Space` rồi thả |
+| Tạm dừng / tiếp tục | Nút ⏸ góc trên | Nút ⏸ | `P` hoặc `Esc` |
+| Chơi lại đêm này | Trong menu tạm dừng / kết quả | — | `R` |
+| Bật / tắt tiếng | Nút loa góc trên phải | Nút loa | `M` |
+
+Game tự tạm dừng khi chuyển tab hoặc cửa sổ mất focus. Tiến trình (đêm đang chơi) và kỷ lục được lưu trong `localStorage`; màn hình chính có nút **Tiếp tục**.
+
+## Chạy game
+
+Yêu cầu: Node.js 16+ (không có dependency nào cần cài).
+
+```bash
+npm start
+# mở http://localhost:5173
+```
+
+Hoặc với bất kỳ static server nào, ví dụ `python -m http.server 5173`. Vì dùng script thường (không phải ES module), mở thẳng `index.html` bằng trình duyệt cũng chạy được.
+
+Kiểm tra cú pháp: `npm run check`.
+
+## Cấu trúc
+
+```
+index.html        khung trang, các màn hình (DOM), HUD
+styles.css        nhận diện: mực đêm, đỏ sơn mài, vàng trăng, giấy dó
+src/levels.js     5 đêm, hằng số gameplay, danh sách lời ước
+src/world.js      mô phỏng: dòng chảy, gợn sóng, va chạm đá, xoáy, truyền lửa, thắng/thua
+src/render.js     vẽ Canvas: bờ sông, nhà sàn, bóng trăng, hoa đăng, hạt sáng
+src/audio.js      âm thanh tổng hợp — ngũ cung, luyến kiểu đàn bầu, tiếng nước
+src/main.js       luồng game, input, HUD, gợi ý, lưu trữ, vòng lặp bước cố định
+server.js         static server không phụ thuộc
+```
+
+## Lựa chọn thiết kế đáng chú ý
+
+- **Một quy tắc, nhiều hệ quả:** chỉ có một hành động (chạm nước), nhưng sóng lan theo hình tròn nên vị trí chạm quyết định hướng đẩy; nhiều gợn chồng nhau, đèn va nhau, truyền lửa cho nhau tạo ra khoảnh khắc “mình vừa làm được!”.
+- **Câu chuyện kể qua cơ chế:** mỗi đêm mở bằng một lời dặn của bà, và lời dặn đó chính là luật chơi mới. Đêm cuối hé lộ vì sao năm nay người chơi tự thả đèn.
+- **Không phụ thuộc màu sắc:** trạng thái đèn trên HUD khác nhau cả về hình (chấm sáng, nét đứt + “!”, dấu ✓, dấu ✕); đèn tắt có vòng đếm thời gian; tâm xoáy có vòng tròn báo nguy hiểm.
+- **Khung chơi cố định 600×900** co giãn theo màn hình, nên độ khó như nhau trên laptop và điện thoại; phần thừa hai bên là bờ sông với nhà sàn.
+- **Vòng lặp bước cố định 1/60 giây** — game chạy đúng tốc độ thực kể cả khi khung hình thấp.
+- **Âm thanh:** gam ngũ cung (D E G A B), mỗi đèn về trăng là một nốt luyến lên như đàn bầu, nốt cao dần theo chuỗi; có nút tắt tiếng và game không cần âm thanh để hiểu.
+- Tôn trọng `prefers-reduced-motion` (tắt rung màn hình, giảm lay động), focus bàn phím luôn hiển thị.
+
+## Kiểm thử đã thực hiện
+
+Chạy bằng `npm start` và kiểm tra bằng Chrome (tự động hóa trình duyệt):
+
+- ✅ Màn hình chính → giới thiệu đêm → vào chơi bằng **chuột thật** và bằng phím **Enter**.
+- ✅ Nhấn chuột thật lên mặt nước tạo gợn sóng; gợi ý chuyển bước sau gợn sóng đầu tiên.
+- ✅ Gợn sóng đẩy đèn lệch đúng hướng (x 319 → 388) và đèn về trăng, điểm tăng.
+- ✅ Phím `P` tạm dừng (thời gian game đứng yên, menu hiện), `M` tắt tiếng (nhãn nút đổi), `R` chơi lại đêm (reset thời gian/số sóng), mũi tên + `Space` tạo sóng.
+- ✅ Đá làm tắt đèn, gợi ý truyền lửa xuất hiện, đèn sáng chạm đèn tắt → thắp lại (relights = 1).
+- ✅ Xoáy nước nuốt đèn đặt gần tâm.
+- ✅ Đường **thua** (không thao tác ở đêm 2 → “Chưa đủ đèn về trăng”, nút Thử lại) và đường **thắng** (màn kết quả, sao, nút đêm tiếp theo).
+- ✅ Hoàn thành đêm 5 → đoạn kết (đèn bay thành sao, lời ước hiện lên) → màn “Đêm rằm đã sáng” với lời ước đặc biệt, tổng điểm, kỷ lục, nút chơi lại.
+- ✅ Cân bằng độ khó bằng một bot đơn giản (chỉ dùng gợn sóng, không truyền lửa) chạy mô phỏng nhiều lượt mỗi đêm: cả 5 đêm đều thắng được sau khi chỉnh bố cục đá và tốc độ trăng.
+- ✅ Bố cục ở 1526×690 (desktop), 390×844 (điện thoại dọc) và 844×390 (điện thoại ngang, thẻ menu cuộn được).
+- ✅ Không có lỗi console; 60 FPS đo bằng `requestAnimationFrame` trên laptop thử nghiệm.
+- ✅ `npm run check` (kiểm tra cú pháp tất cả file JS) đạt.
+
+**Chưa kiểm chứng được:** chạm đa điểm trên điện thoại thật (chỉ thử khung điện thoại trong iframe trên desktop), âm thanh nghe thực tế (Web Audio chạy không lỗi nhưng không nghe được qua công cụ tự động), Safari/Firefox.
+
+## Giới hạn đã biết
+
+- Chỉ 5 đêm thiết kế sẵn; không có chế độ vô tận.
+- Màn điện thoại xoay ngang khá hẹp vì khung chơi giữ tỉ lệ 2:3.
+- `window.__gon` là móc gỡ lỗi/kiểm thử chỉ đọc, không ảnh hưởng người chơi.
+
+---
+
+<details>
+<summary><b>Đề thi gốc của cuộc thi (giữ nguyên)</b></summary>
+
 # ANTHROPIC vs GOOGLE — 60-MINUTE GAME HACKATHON
 
 ## How to use
@@ -308,3 +406,4 @@ Paste the master prompt twice, using these values:
 
 
 The final Product must be vietnamese for both describtion and content in-game
+</details>
