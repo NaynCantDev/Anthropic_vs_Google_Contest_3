@@ -1,3 +1,97 @@
+# ĐÈN CẮT BÓNG
+
+> **Ném chiếc đèn dầu ra sau cột đá để lật tẩy quái vật ẩn trong bóng tối, rồi giật căng Sợi Bấc Lửa cắt đứt mọi bóng ma cùng một nhát.**
+
+*Bài dự thi **GEMINI (GOOGLE)** trên nhánh `gemini/goty` — 100% tiếng Việt, chạy offline không cần thư viện ngoài.*
+
+---
+
+## Cơ chế & Mục tiêu
+
+**Đèn Cắt Bóng** là game hành động sân khấu rối bóng 2D trên nền **Giấy Dó & Mực Tàu**. Bóng tối không chỉ để trang trí mà là **luật chơi cốt lõi**:
+
+1. **Ẩn Bóng & Lộ Bóng:** Quái vật ẩn sau bóng cột đá sẽ ở trạng thái *Ẩn Bóng* (viền nét đứt, không thể bị cắt). Khi bạn ném ngọn đèn dầu vòng ra sau trụ đá—hoặc khai sáng **Trụ Gương Đồng**—tia sáng thực thời sẽ chiếu thẳng vào kẻ địch và kích hoạt ấn đỏ **Lộ Bóng**.
+2. **Sợi Bấc Lửa (Ember Thread):** Khi đèn nằm ngoài sân, giữa bạn và chiếc đèn căng một sợi dây lửa. Di chuyển để lùa dây lửa chạm qua nhiều kẻ địch đang *Lộ Bóng* (hiện vòng khóa **Khắc Ấn** và huy hiệu `×N`), rồi giật đèn về để chém tất cả trong **một nhát Liên Trảm** (`NHỊ TRẢM!`, `TAM TRẢM!`, `TỨ TUYỆT!`, `NGŨ HÀNH CẮT!`, `VẠN ÁNH ĐÈN!`).
+3. **Dầu Đèn & Nhịp Sống:** Đèn cháy liên tục tiêu hao dầu. Chém bóng ma (đặc biệt Liên Trảm) và chạm vào **Hoa Đăng** sẽ hồi dầu; liên trảm từ 3 mục tiêu trở lên kích hoạt **Bùng Sáng** mở rộng vùng chiếu.
+
+Mục tiêu:
+- **Chiến dịch 5 Canh Đêm:** Vượt qua 4 canh đêm với *Ma Đói*, *Bóng Nấp* (chủ động núp sau bóng trụ đá), *Đèn Tà* (lao vào hút dầu đèn của bạn) và *Trụ Gương Đồng*, trước khi đối mặt **Bóng Cổ Thụ** ở **Canh 5 — Trừ Tịch** để đón bình minh.
+- **Đêm Vô Tận:** Sinh tồn và săn kỷ lục điểm số qua các đợt bóng ma tăng dần vô hạn.
+
+---
+
+## Cài đặt & Chạy trò chơi
+
+Không cần cài thêm gói `npm` hay phụ thuộc mạng lúc chạy (chỉ cần Node.js để bật máy chủ tĩnh, hoặc mở trực tiếp `index.html`).
+
+### Cách 1: Chạy bằng Node.js (Khuyến nghị)
+
+```bash
+npm start
+# hoặc:
+node server.mjs
+```
+
+Sau đó mở trình duyệt tại: `http://localhost:3000` (có thể đổi cổng bằng biến môi trường `PORT`).
+
+### Cách 2: Mở trực tiếp tệp tĩnh
+
+Mở thẳng tệp `index.html` bằng trình duyệt bất kỳ (toàn bộ mã dùng `window.DCB` namespace, không cần bundler hay CORS).
+
+---
+
+## Điều khiển
+
+| Hành động | Chuột & Bàn phím | Cảm ứng (Mobile / Màn hình hẹp) |
+|---|---|---|
+| **Di chuyển** | `WASD` hoặc các phím Mũi tên | Cần điều khiển ảo (bên trái) |
+| **Ném đèn / Giật Bấc cắt bóng** | `Chuột trái` (ngắm theo con trỏ) hoặc `Space` | Nút `NÉM ĐÈN` / `GIẬT BẤC` hoặc chạm vào sân khấu |
+| **Giật nhanh (khi đèn ngoài sân) / Lướt né** | `Chuột phải` | Nút `LƯỚT` |
+| **Lướt né có khung bất tử** | `Shift` | Nút `LƯỚT` |
+| **Tạm dừng / Tiếp tục** | `P` hoặc `Esc` | Nút `Tạm Dừng` trên thanh HUD |
+| **Chơi lại ngay** | `R` | Nút `Chơi Lại` trên thanh HUD |
+| **Tắt / Bật âm thanh** | `M` | Nút `Âm: Bật/Tắt` |
+
+---
+
+## Thắng, Thua, Tạm dừng & Chơi lại
+
+- **Chiến thắng (5 Canh):** Cắt đứt toàn bộ **Hạt Chu Sa** qua 3 tầng của trùm **Bóng Cổ Thụ** ở Canh 5. Màn hình **Bình Minh Đã Lên!** hiện điểm tổng, danh hiệu và thống kê trận đấu.
+- **Thất bại:**
+  - Mất hết **3 Ngọn Bấc** khi chạm quái hoặc sóng xung kích của trùm (`"Ba ngọn bấc đã tắt trước đàn bóng ma."`), hoặc
+  - Cạn dầu về `0%` và hết **3.5 giây Lửa Tàn** ân hạn mà không kịp chém hồi dầu (`"Ngọn đèn đã cạn dầu giữa đêm sâu."`).
+- **Tạm dừng & Chơi lại:** Nhấn `P` / `Esc` để mở bảng Tạm dừng; nhấn `R` hoặc nút `Chơi Lại` / `Thắp Đèn Chơi Lại` để đặt lại toàn bộ điểm, dầu, bấc lửa, trụ và đợt quái sạch sẽ.
+
+---
+
+## Quyết định thiết kế nổi bật
+
+1. **Bóng tối hình học thời gian thực làm luật chơi:** Sử dụng phép chiếu tiếp tuyến (`computeShadowQuad`) kết hợp 2 offscreen canvas (`destination-out`) cho phép nhiều nguồn sáng (Đèn Dầu + nhiều Trụ Gương Đồng) cắt bóng chính xác ở 60 FPS không giật lag.
+2. **Nhận diện kép (Không phụ thuộc màu sắc):** Địch *Ẩn Bóng* dùng viền nét đứt + ký hiệu mắt nhắm, trong khi *Lộ Bóng* dùng thân mực đặc + lõi thoi Son Chu Sa + vòng khóa xoay, giúp phân biệt tức thì ngay cả trong bóng tối hoặc với người mù màu.
+3. **Mỹ thuật Giấy Dó & Âm thanh Ngũ cung:** Bề mặt giấy có sợi dó và khung triện gỗ vẽ sẵn một lần lên canvas phụ; toàn bộ hiệu ứng âm thanh được tổng hợp thời gian thực bằng Web Audio API theo thang âm ngũ cung (*Hò – Xự – Xang – Xê – Cống*).
+4. **Thân thiện tiếp cận:** Hỗ trợ nút giảm chuyển động (**Êm: Bật/Tắt**, tự nhận biết `prefers-reduced-motion` của hệ điều hành), nút tắt tiếng lưu `localStorage`, focus rõ ràng cho bàn phím và giao diện tự động thích ứng màn hình điện thoại (`390×844`).
+
+---
+
+## Kiểm thử thực tế đã thực hiện
+
+- **Kiểm tra cú pháp & hình học 2D (Node.js v22.14.0):**
+  - Chạy `node --check` thành công cho cả 7 tệp (`server.mjs`, `src/config.js`, `src/geometry.js`, `src/audio.js`, `src/world.js`, `src/game.js`, `src/main.js`).
+  - Chạy bộ kiểm tra assertion hình học xác nhận `computeShadowQuad`, `isPointLit` (bị chắn sau trụ trả `false`, ngoài vùng chắn trả `true`), và `resolveArenaAndPillars` hoạt động chính xác (`ALL_UNIT_ASSERTIONS_PASSED`).
+- **Kiểm thử trình duyệt Chrome trực tiếp trên `http://127.0.0.1:3000`:**
+  - Xác nhận toàn bộ 8 tài nguyên tải mã HTTP `200`, `0` lỗi console của ứng dụng và `0` request 404 (sau khi thêm SVG favicon nội tuyến và fallback `204` ở `server.mjs`).
+  - Xác nhận màn hình chính tiếng Việt, hướng dẫn Canh 1, điều khiển `WASD`, `Space`, `Chuột`, `Shift`, `M`, `P`, `R`, ghi điểm thực tế (`0 -> 200 -> 600 -> 1720`, vượt qua Canh 1 sang Canh 2), trạng thái kết thúc `NGỌN ĐÈN ĐÃ TẮT`, nút `Thắp Đèn Chơi Lại` reset sạch state, và khởi chạy `Đêm Vô Tận`.
+  - Xác nhận giao diện di động `390×844` và trung gian `750×800`: không tràn ngang, điều khiển cảm ứng hiển thị đầy đủ khi chơi, và toàn bộ overlay (`title`, `pause`, `gameover`) hiển thị vừa vặn toàn màn hình không bị cắt xén.
+
+---
+
+## Hạn chế đã biết
+
+- Trận trùm **Canh 5 — Bóng Cổ Thụ** và màn hình chiến thắng **Bình Minh Đã Lên!** đã được xây dựng hoàn chỉnh trong mã nguồn (`src/game.js`, `src/world.js`, `index.html`) nhưng phiên kiểm thử tự động trên trình duyệt mới chơi thông suốt qua Canh 1 sang Canh 2 và kiểm thử thua/chơi lại, chưa đánh bại trùm Canh 5 từ đầu đến cuối trong phiên trình duyệt tự động.
+- Chế độ **Đêm Vô Tận** đã được kiểm thử khởi tạo và chạy đợt đầu, chưa kiểm thử kéo dài qua nhiều chục đợt liên tục.
+
+---
+
 # ANTHROPIC vs GOOGLE — 60-MINUTE GAME HACKATHON
 
 ## How to use

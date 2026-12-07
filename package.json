@@ -1,0 +1,16 @@
+{
+  "name": "den-cat-bong",
+  "version": "1.0.0",
+  "description": "Đèn Cắt Bóng — Game hành động cắt bóng trên giấy dó (Gemini 60-min GOTY)",
+  "main": "server.mjs",
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "keywords": [
+    "indie-game",
+    "html5-canvas",
+    "2d-shadows",
+    "vietnamese"
+  ],
+  "license": "MIT"
+}

@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Đèn Cắt Bóng — Khúc Đêm Giấy Dó</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231B1A22'/%3E%3Cpolygon points='32,8 50,20 50,44 32,56 14,44 14,20' fill='%23F5B841' stroke='%23FFF1C1' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='10' fill='%23E94D38'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top HUD Bar -->
+    <header id="hud" class="hud hidden" aria-label="Bảng thông số trò chơi">
+      <div class="hud-group hud-left">
+        <div class="hud-pill" aria-label="Ngọn bấc sinh mệnh">
+          <span class="hud-label">Bấc Lửa</span>
+          <div id="hudWicks" class="wicks" role="img" aria-label="3 trên 3 ngọn bấc"></div>
+        </div>
+
+        <div class="hud-pill hud-oil-pill" aria-label="Dầu đèn">
+          <span class="hud-label">Dầu Đèn</span>
+          <div class="oil-bar-track">
+            <div id="hudOilFill" class="oil-bar-fill"></div>
+          </div>
+          <span id="hudOilText" class="hud-value">100%</span>
+        </div>
+      </div>
+
+      <div class="hud-group hud-center">
+        <div class="canh-badge">
+          <strong id="hudCanhName">Canh 1 — Ánh Lửa Đầu Đêm</strong>
+          <span id="hudProgress">Canh 1/5 · Đợt 0/2</span>
+        </div>
+      </div>
+
+      <div class="hud-group hud-right">
+        <div class="hud-pill score-pill">
+          <span class="hud-label">Điểm</span>
+          <strong id="hudScore" class="hud-score">0</strong>
+          <span class="hud-sub">Kỷ lục: <span id="hudBest">0</span></span>
+        </div>
+
+        <div class="hud-actions">
+          <button id="btnMute" class="icon-btn" type="button" title="Tắt / Bật âm thanh (M)" aria-label="Tắt hoặc bật âm thanh">
+            <span id="muteLabel">Âm: Bật</span>
+          </button>
+          <button id="btnMotion" class="icon-btn" type="button" title="Giảm rung & chớp hiệu ứng" aria-label="Bật hoặc tắt chế độ giảm chuyển động">
+            <span id="motionLabel">Êm: Tắt</span>
+          </button>
+          <button id="btnRestartHud" class="icon-btn" type="button" title="Chơi lại từ đầu (R)" aria-label="Chơi lại từ đầu">
+            Chơi Lại
+          </button>
+          <button id="btnPause" class="icon-btn primary-chip" type="button" title="Tạm dừng (P / Esc)" aria-label="Tạm dừng trò chơi">
+            Tạm Dừng
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Playable Stage -->
+    <main class="stage-wrap">
+      <div class="canvas-frame">
+        <canvas id="gameCanvas" width="1120" height="680" aria-label="Sân khấu rối bóng Đèn Cắt Bóng"></canvas>
+
+        <!-- Subtitle bar during gameplay -->
+        <div id="canhHintBar" class="canh-hint-bar hidden" aria-live="polite">
+          <span id="canhHintText"></span>
+        </div>
+
+        <!-- Title Screen Overlay -->
+        <section id="titleOverlay" class="overlay" aria-labelledby="gameTitle">
+          <div class="card title-card">
+            <div class="seal-tag">SÂN KHẤU RỐI BÓNG · GIẤY DÓ</div>
+            <h1 id="gameTitle" class="game-title">ĐÈN CẮT BÓNG</h1>
+            <p class="game-hook">
+              Ném chiếc đèn dầu ra sau cột đá để lật tẩy quái vật ẩn trong bóng tối, rồi giật căng Sợi Bấc Lửa cắt đứt mọi bóng ma cùng một nhát.
+            </p>
+
+            <div class="how-strip" aria-label="Hướng dẫn nhanh">
+              <div class="how-item">
+                <span class="how-num">1</span>
+                <div>
+                  <strong>Di chuyển &amp; Lướt</strong>
+                  <p>Phím <kbd>WASD</kbd> / Mũi tên · <kbd>Shift</kbd> lướt né</p>
+                </div>
+              </div>
+              <div class="how-item">
+                <span class="how-num">2</span>
+                <div>
+                  <strong>Ném Đèn Hắt Sáng</strong>
+                  <p>Nhấn <kbd>Chuột</kbd> hoặc <kbd>Space</kbd> vòng ra sau trụ đá</p>
+                </div>
+              </div>
+              <div class="how-item">
+                <span class="how-num">3</span>
+                <div>
+                  <strong>Giật Dây Cắt Bóng</strong>
+                  <p>Nhấn lại <kbd>Chuột</kbd> / <kbd>Space</kbd> khi địch hiện ấn <em>Lộ Bóng</em></p>
+                </div>
+              </div>
+            </div>
+
+            <div class="title-records" id="titleRecords">
+              <span>Kỷ lục 5 Canh: <strong id="recStory">0</strong></span>
+              <span>Đêm Vô Tận: <strong id="recEndless">0</strong></span>
+              <span>Liên Trảm Cao Nhất: <strong id="recCombo">0</strong></span>
+            </div>
+
+            <div class="cta-row">
+              <button id="btnStartStory" class="btn btn-primary" type="button">
+                Bắt Đầu Canh Đêm (5 Canh)
+              </button>
+              <button id="btnStartEndless" class="btn btn-secondary" type="button">
+                Đêm Vô Tận
+              </button>
+            </div>
+
+            <div class="title-footer-controls">
+              <button id="btnTitleMute" class="btn-link" type="button">Âm thanh: Đang bật</button>
+              <span aria-hidden="true">·</span>
+              <button id="btnTitleMotion" class="btn-link" type="button">Giảm rung: Tắt</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Pause Overlay -->
+        <section id="pauseOverlay" class="overlay hidden" aria-labelledby="pauseTitle">
+          <div class="card modal-card">
+            <div class="seal-tag">NGHỈ CHÂN</div>
+            <h2 id="pauseTitle" class="modal-title">TẠM DỪNG CANH ĐÊM</h2>
+            <p class="modal-desc">Ngọn đèn vẫn đang cháy. Nhấn Tiếp Tục hoặc phím P / Esc để trở lại sân khấu.</p>
+            <div class="cta-col">
+              <button id="btnResume" class="btn btn-primary" type="button">Tiếp Tục Chiến Đấu</button>
+              <button id="btnPauseRestart" class="btn btn-secondary" type="button">Chơi Lại Từ Đầu</button>
+              <button id="btnPauseMenu" class="btn btn-ghost" type="button">Về Màn Hình Chính</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Victory Overlay -->
+        <section id="victoryOverlay" class="overlay hidden" aria-labelledby="victoryTitle">
+          <div class="card modal-card victory-card">
+            <div class="seal-tag seal-gold">TRỪ TỊCH VIÊN MÃN</div>
+            <h2 id="victoryTitle" class="modal-title">BÌNH MINH ĐÃ LÊN!</h2>
+            <p class="modal-desc">
+              Bóng Cổ Thụ đã tan rã theo ánh lửa cuối cùng. Sân đình giấy dó đón nắng sớm tinh khôi.
+            </p>
+            <div class="stats-grid">
+              <div class="stat-box">
+                <span>Tổng Điểm</span>
+                <strong id="vicScore">0</strong>
+              </div>
+              <div class="stat-box">
+                <span>Danh Hiệu</span>
+                <strong id="vicRank">—</strong>
+              </div>
+              <div class="stat-box">
+                <span>Liên Trảm Tốt Nhất</span>
+                <strong id="vicCombo">0</strong>
+              </div>
+              <div class="stat-box">
+                <span>Bóng Ma Đã Cắt</span>
+                <strong id="vicKills">0</strong>
+              </div>
+            </div>
+            <div class="cta-row">
+              <button id="btnVictoryReplay" class="btn btn-primary" type="button">Chơi Lại 5 Canh</button>
+              <button id="btnVictoryEndless" class="btn btn-secondary" type="button">Thử Đêm Vô Tận</button>
+              <button id="btnVictoryMenu" class="btn btn-ghost" type="button">Màn Hình Chính</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Game Over Overlay -->
+        <section id="gameoverOverlay" class="overlay hidden" aria-labelledby="gameoverTitle">
+          <div class="card modal-card">
+            <div class="seal-tag">ĐÊM CÒN DÀI</div>
+            <h2 id="gameoverTitle" class="modal-title">NGỌN ĐÈN ĐÃ TẮT</h2>
+            <p id="gameoverReason" class="modal-desc">Ngọn đèn đã cạn dầu giữa đêm sâu.</p>
+            <div class="stats-grid">
+              <div class="stat-box">
+                <span>Điểm Đạt Được</span>
+                <strong id="goScore">0</strong>
+              </div>
+              <div class="stat-box">
+                <span>Kỷ Lục</span>
+                <strong id="goBest">0</strong>
+              </div>
+              <div class="stat-box">
+                <span>Liên Trảm Tốt Nhất</span>
+                <strong id="goCombo">0</strong>
+              </div>
+              <div class="stat-box">
+                <span>Bóng Ma Đã Cắt</span>
+                <strong id="goKills">0</strong>
+              </div>
+            </div>
+            <div class="cta-row">
+              <button id="btnRetry" class="btn btn-primary" type="button">Thắp Đèn Chơi Lại</button>
+              <button id="btnGoMenu" class="btn btn-ghost" type="button">Màn Hình Chính</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Touch Controls for Mobile / Narrow Viewports -->
+    <div id="touchControls" class="touch-controls hidden" aria-label="Điều khiển cảm ứng">
+      <div id="touchStickZone" class="touch-stick-zone" aria-label="Cần di chuyển">
+        <div class="touch-stick-base">
+          <div id="touchStickKnob" class="touch-stick-knob"></div>
+        </div>
+        <span class="touch-caption">DI CHUYỂN</span>
+      </div>
+
+      <div class="touch-action-btns">
+        <button id="btnTouchDash" class="touch-btn touch-dash" type="button">LƯỚT</button>
+        <button id="btnTouchLantern" class="touch-btn touch-lantern" type="button">NÉM ĐÈN</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="src/config.js"></script>
+  <script src="src/geometry.js"></script>
+  <script src="src/audio.js"></script>
+  <script src="src/world.js"></script>
+  <script src="src/game.js"></script>
+  <script src="src/main.js"></script>
+</body>
+</html>
